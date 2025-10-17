@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardian AI - Cyber Scam Detector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Background */
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+            z-index: -1;
+            animation: bgShift 15s ease-in-out infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { 
+                background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+            }
+            50% { 
+                background: linear-gradient(135deg, #0a0e27 0%, #0f1a3d 50%, #0a0e27 100%);
+            }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Animated scan lines */
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(0, 255, 255, 0.05) 50%,
+                transparent 100%
+            );
+            background-size: 100% 200px;
+            animation: scan 8s linear infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+
+        /* Animated circuit lines */
+        .circuit-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .circuit-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            animation: circuitFlow 4s linear infinite;
+        }
+
+        .circuit-line.horizontal {
+            height: 1px;
+            width: 200px;
+            left: -200px;
+        }
+
+        .circuit-line.vertical {
+            width: 1px;
+            height: 200px;
+            top: -200px;
+        }
+
+        @keyframes circuitFlow {
+            0% { opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { opacity: 0; }
+        }
+
+        /* Glowing orbs */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.3;
+            z-index: -1;
+            pointer-events: none;
+            animation: floatOrb 20s ease-in-out infinite;
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(100px, -100px) scale(1.2); }
+            66% { transform: translate(-100px, 100px) scale(0.8); }
+        }
+
+        /* Matrix rain effect */
+        .matrix-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .matrix-char {
+            position: absolute;
+            color: #00ffff;
+            font-family: monospace;
+            font-size: 14px;
+            opacity: 0;
+            animation: matrixDrop 3s linear infinite;
+        }
+
+        @keyframes matrixDrop {
+            0% { 
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% { 
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+
+        /* Glowing particles */
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: #00ffff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 10s infinite;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* Header */
+        header {
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #00ffff, #0080ff);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.8); }
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, #00ffff, #0080ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #00ffff;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #00ffff;
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #ffffff, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+        }
+
+        /* Analysis Card */
+        .analysis-card {
+            background: rgba(26, 31, 58, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .analysis-card:hover {
+            border-color: rgba(0, 255, 255, 0.5);
+            box-shadow: 0 12px 48px rgba(0, 255, 255, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #00ffff;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(10, 14, 39, 0.8);
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ff6b6b;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #00ffff, #0080ff);
+            border: none;
+            border-radius: 10px;
+            color: #0a0e27;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.4);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .analyze-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .analyze-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(10, 14, 39, 0.3);
+            border-top-color: #0a0e27;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .verdict-card {
+            background: rgba(26, 31, 58, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .verdict-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .verdict-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .verdict-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .verdict-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .verdict-high-risk {
+            color: #ef4444;
+            border: 2px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .verdict-suspicious {
+            color: #f97316;
+            border: 2px solid rgba(249, 115, 22, 0.5);
+        }
+
+        .verdict-safe {
+            color: #22c55e;
+            border: 2px solid rgba(34, 197, 94, 0.5);
+        }
+
+        .verdict-reason {
+            font-size: 1.1rem;
+            color: #c0c0c0;
+            line-height: 1.6;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .detail-card {
+            background: rgba(26, 31, 58, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+
+        .detail-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.2);
+        }
+
+        .detail-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #00ffff;
+        }
+
+        .detail-content {
+            font-size: 1rem;
+            color: #e0e0e0;
+            margin-bottom: 1rem;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 1.5rem auto;
+        }
+
+        .chart-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: 700;
+            color: #00ffff;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .analysis-card {
+                padding: 1.5rem;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+                footer {
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .footer-divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            margin: 1rem auto;
+        }
+
+        .copyright {
+            color: #a0a0a0;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+        .developer {
+            color: #00ffff;
+            font-weight: 600;
+            font-size: 1rem;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-bg"></div>
+    <div class="grid-overlay"></div>
+    <div class="scanline"></div>
+    <div class="circuit-lines" id="circuit-lines"></div>
+    <div class="matrix-rain" id="matrix-rain"></div>
+
+    <!-- Glowing orbs -->
+    <div class="glow-orb" style="width: 300px; height: 300px; background: radial-gradient(circle, #00ffff 0%, transparent 70%); top: 10%; left: 10%; animation-delay: 0s;"></div>
+    <div class="glow-orb" style="width: 400px; height: 400px; background: radial-gradient(circle, #0080ff 0%, transparent 70%); top: 60%; right: 10%; animation-delay: 5s;"></div>
+    <div class="glow-orb" style="width: 250px; height: 250px; background: radial-gradient(circle, #00ffff 0%, transparent 70%); bottom: 20%; left: 50%; animation-delay: 10s;"></div>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">🛡️</div>
+            <h1>Guardian AI</h1>
+        </div>
+        <nav class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h2>AI-Powered Scam Detection System</h2>
+            <p>Analyze messages and protect yourself from cyber threats in real-time</p>
+        </div>
+
+        <div class="analysis-card">
+            <div class="input-group">
+                <label for="phone-input">📞 Sender (Phone Number or ID)</label>
+                <input type="text" id="phone-input" placeholder="+91... or VM-KOTAKB">
+            </div>
+
+            <div class="input-group">
+                <label for="message-input">💬 Message Content</label>
+                <textarea id="message-input" placeholder="Paste the suspicious message here..."></textarea>
+            </div>
+
+            <div class="error-message" id="error-message"></div>
+
+            <button class="analyze-btn" id="analyze-btn">
+                <span id="btn-text">🔍 Analyze Message</span>
+            </button>
+        </div>
+
+        <div class="results-section" id="results-section">
+            <div class="verdict-card" id="verdict-card">
+                <div class="verdict-content">
+                    <div class="verdict-icon" id="verdict-icon"></div>
+                    <div class="verdict-title" id="verdict-title"></div>
+                    <div class="verdict-reason" id="verdict-reason"></div>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <div class="detail-title">📊 Message Analysis</div>
+                    <div class="detail-content">
+                        <strong>Prediction:</strong> <span id="model-prediction"></span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="confidence-chart"></canvas>
+                        <div class="chart-text" id="confidence-text"></div>
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <div class="detail-title">👤 Sender Reputation</div>
+                    <div class="detail-content">
+                        <strong>Name:</strong> <span id="sender-name"></span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="spam-score-chart"></canvas>
+                        <div class="chart-text" id="spam-score-text"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Create circuit lines
+        const circuitContainer = document.getElementById('circuit-lines');
+        for (let i = 0; i < 8; i++) {
+            const line = document.createElement('div');
+            line.className = 'circuit-line ' + (i % 2 === 0 ? 'horizontal' : 'vertical');
+            
+            if (i % 2 === 0) {
+                line.style.top = Math.random() * 100 + '%';
+                line.style.animationDelay = Math.random() * 4 + 's';
+                line.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            } else {
+                line.style.left = Math.random() * 100 + '%';
+                line.style.animationDelay = Math.random() * 4 + 's';
+                line.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            }
+            
+            circuitContainer.appendChild(line);
+        }
+
+        // Create matrix rain effect with only binary numbers
+        const matrixContainer = document.getElementById('matrix-rain');
+        const chars = '01';
+        
+        for (let i = 0; i < 30; i++) {
+            const char = document.createElement('div');
+            char.className = 'matrix-char';
+            char.textContent = chars[Math.floor(Math.random() * chars.length)];
+            char.style.left = Math.random() * 100 + '%';
+            char.style.animationDelay = Math.random() * 3 + 's';
+            char.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            matrixContainer.appendChild(char);
+        }
+
+        // Create floating particles
+        for (let i = 0; i < 20; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 5) + 's';
+            document.body.appendChild(particle);
+        }
+
+        // API Configuration
+        const API_ENDPOINT = 'http://127.0.0.1:5000/predict';
+
+        // Elements
+        const phoneInput = document.getElementById('phone-input');
+        const messageInput = document.getElementById('message-input');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const btnText = document.getElementById('btn-text');
+        const errorMessage = document.getElementById('error-message');
+        const resultsSection = document.getElementById('results-section');
+        const verdictCard = document.getElementById('verdict-card');
+        const verdictIcon = document.getElementById('verdict-icon');
+        const verdictTitle = document.getElementById('verdict-title');
+        const verdictReason = document.getElementById('verdict-reason');
+        const modelPrediction = document.getElementById('model-prediction');
+        const senderName = document.getElementById('sender-name');
+        const confidenceText = document.getElementById('confidence-text');
+        const spamScoreText = document.getElementById('spam-score-text');
+
+        let confidenceChart = null;
+        let spamScoreChart = null;
+
+        // Analyze button click handler
+        analyzeBtn.addEventListener('click', analyzeMessage);
+
+        async function analyzeMessage() {
+            const phone = phoneInput.value.trim();
+            const message = messageInput.value.trim();
+
+            if (!message) {
+                showError('Please enter a message to analyze');
+                return;
+            }
+
+            hideError();
+            setLoading(true);
+
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        phone_number: phone,
+                        message: message
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Analysis failed. Please check if the server is running on port 5000.');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                btnText.innerHTML = '<span class="spinner"></span> Analyzing...';
+                analyzeBtn.disabled = true;
+            } else {
+                btnText.innerHTML = '🔍 Analyze Message';
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        function hideError() {
+            errorMessage.classList.remove('show');
+        }
+
+        function displayResults(data) {
+            // Set verdict
+            verdictTitle.textContent = data.final_verdict;
+            verdictReason.textContent = data.verdict_reason;
+
+            // Set verdict styling
+            verdictCard.className = 'verdict-card';
+            if (data.final_verdict === 'High Risk') {
+                verdictCard.classList.add('verdict-high-risk');
+                verdictIcon.textContent = '⚠️';
+            } else if (data.final_verdict === 'Suspicious Sender') {
+                verdictCard.classList.add('verdict-suspicious');
+                verdictIcon.textContent = '⚡';
+            } else {
+                verdictCard.classList.add('verdict-safe');
+                verdictIcon.textContent = '✅';
+            }
+
+            // Set model analysis
+            modelPrediction.textContent = data.model_analysis.prediction.toUpperCase();
+            let confidence = parseFloat(data.model_analysis.confidence);
+            
+            // Adjust confidence for spam display
+            if (data.model_analysis.prediction === 'ham') {
+                confidence = 100 - confidence;
+            }
+            
+            confidenceText.textContent = `${confidence.toFixed(0)}%`;
+            createDoughnutChart('confidence-chart', confidence, '#00ffff', confidenceChart);
+
+            // Set sender analysis
+            senderName.textContent = data.sender_analysis.name || 'N/A';
+            const spamScore = data.sender_analysis.spamScore || 0;
+            spamScoreText.textContent = `${spamScore}`;
+            
+            const spamColor = spamScore > 80 ? '#ef4444' : spamScore > 40 ? '#f97316' : '#22c55e';
+            createDoughnutChart('spam-score-chart', spamScore, spamColor, spamScoreChart);
+
+            // Show results
+            resultsSection.classList.add('show');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function createDoughnutChart(canvasId, value, color, existingChart) {
+            const canvas = document.getElementById(canvasId);
+            
+            if (existingChart) {
+                existingChart.destroy();
+            }
+
+            const chart = new Chart(canvas, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [value, 100 - value],
+                        backgroundColor: [color, 'rgba(255, 255, 255, 0.1)'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    }
+                }
+            });
+
+            if (canvasId === 'confidence-chart') {
+                confidenceChart = chart;
+            } else {
+                spamScoreChart = chart;
+            }
+        }
+    </script>
+
+    <footer>
+        <div class="footer-divider"></div>
+        <p class="copyright">© 2025 Guardian AI. All Rights Reserved.</p>
+        <p class="developer">Developed by Dipanjan Aich</p>
+    </footer>
+</body>
+</html>
